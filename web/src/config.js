@@ -15,8 +15,8 @@ export const steps = [
 ]
 
 export const samples = {
-  missing: { url: '/fixtures/missing.webp', title: 'Missing cable', alt: 'Wall adapter and travel pouch with the center cable slot empty' },
-  complete: { url: '/fixtures/complete.webp', title: 'Complete kit', alt: 'Wall adapter, coiled USB-C cable, and travel pouch on a pale workbench' },
+  missing: { url: `${import.meta.env.BASE_URL}fixtures/missing.webp`, title: 'Missing cable', alt: 'Wall adapter and travel pouch with the center cable slot empty' },
+  complete: { url: `${import.meta.env.BASE_URL}fixtures/complete.webp`, title: 'Complete kit', alt: 'Wall adapter, coiled USB-C cable, and travel pouch on a pale workbench' },
 }
 
 export const phaseLabels = {

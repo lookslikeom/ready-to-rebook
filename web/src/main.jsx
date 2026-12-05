@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/space-grotesk/wght.css'
+import { isHostedDemo, stationRequest } from '#station-driver'
 import { Capture } from './capture.jsx'
 import { ActivityPanel, BookingPanel, Checklist, ProofTrail } from './station-panels.jsx'
 import { initialSession, kit, makeSession, pendingPhases, phaseLabels, samples, shortHash } from './config.js'
@@ -53,20 +54,8 @@ function App() {
     return () => window.removeEventListener('hashchange', updateView)
   }, [])
 
-  const request = useCallback(async (path, options = {}) => {
-    const { headers, ...rest } = options
-    const response = await fetch(path, {
-      ...rest,
-      headers: {
-        ...headers,
-        'x-station-session': session,
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
-      },
-    })
-    const body = await response.json().catch(() => ({}))
-    if (!response.ok) throw Object.assign(new Error(body.error ?? 'Could not connect to the station.'), { status: response.status })
-    return body
-  }, [session, token])
+  const request = useCallback((path, options = {}) =>
+    stationRequest(path, options, session, token), [session, token])
 
   const refresh = useCallback(async (signal) => {
     const order = ++refreshOrder.current
@@ -83,7 +72,7 @@ function App() {
         setConnected(false)
         setConnectionError(error.status === 401
           ? 'Enter the operator passcode in connection settings.'
-          : 'The station is offline. Start the API or check its connection.')
+          : isHostedDemo ? 'The browser sandbox could not start. Retry or refresh the page.' : 'The station is offline. Start the API or check its connection.')
       }
     }
   }, [request, session])
@@ -105,7 +94,7 @@ function App() {
   const captureSource = source ?? { type: 'sample', key: latest?.fixture ?? 'missing' }
   const reservation = state?.reservations[0]
   const busy = sending || pendingPhases.has(latest?.phase)
-  const deskLink = `/?session=${encodeURIComponent(session)}#booking`
+  const deskLink = isHostedDemo ? null : `?session=${encodeURIComponent(session)}#booking`
   const [heading, subtitle] = headings[view]
 
   async function inspect() {
@@ -187,7 +176,7 @@ function App() {
           </nav>
           <button type="button" className="connection-button" onClick={() => setSettings(true)} aria-label="Connection settings">
             <span className={`connection-dot ${connected ? 'connected' : ''}`} />
-            <span>{connected ? state.mode === 'omni' ? 'Omni testnet' : 'Local EVM' : 'Offline'}</span>
+            <span>{connected ? state.mode === 'omni' ? 'Omni testnet' : isHostedDemo ? 'Browser EVM' : 'Local EVM' : 'Offline'}</span>
             <Settings2 size={16} />
           </button>
         </div>
@@ -203,6 +192,8 @@ function App() {
             <div><span className="kit-code">{kit.code}</span><strong>{kit.name}</strong></div>
           </div>
         </div>
+
+        {isHostedDemo && <p className="sandbox-note" role="note">Browser sandbox. The contracts execute on this device. Refreshing starts a fresh sandbox.</p>}
 
         {connectionError && <div className="notice error-banner" role="status"><CircleAlert size={19} /><span>{connectionError}</span><button type="button" onClick={() => refresh()}>Retry</button></div>}
         {actionError && <div className="notice error-banner" role="alert"><CircleAlert size={19} /><span>{actionError}</span><button type="button" onClick={() => setActionError('')} aria-label="Dismiss error"><X size={17} /></button></div>}
@@ -234,7 +225,7 @@ function App() {
         {view === 'activity' && <ActivityPanel inspections={state?.inspections} reservations={state?.reservations} />}
 
         <footer className="station-footer">
-          <div><FlaskConical size={16} /><span>{state?.mode === 'omni' ? 'Reactive Omni testnet' : 'Local EVM demo'}<span className="footer-divider" />{state?.mode === 'omni' ? 'Testnet assets only' : 'Isolated Anvil chain'}</span></div>
+          <div><FlaskConical size={16} /><span>{state?.mode === 'omni' ? 'Reactive Omni testnet' : isHostedDemo ? 'Browser demo' : 'Local EVM demo'}<span className="footer-divider" />{state?.mode === 'omni' ? 'Testnet assets only' : isHostedDemo ? 'Isolated EthereumJS VM' : 'Isolated Anvil chain'}</span></div>
           <button type="button" className="reset-button" onClick={newSession} disabled={busy || reserving || reservation?.accepted === null}><RotateCcw size={15} />New demo session</button>
         </footer>
       </main>
@@ -250,18 +241,18 @@ function ConnectionDialog({ state, token, connected, close, save }) {
   return (
     <dialog className="connection-dialog" ref={dialog} onCancel={close} aria-labelledby="connection-heading">
       <div className="section-title"><h2 id="connection-heading">Connection settings</h2><button className="icon-button" type="button" aria-label="Close settings" onClick={close}><X size={19} /></button></div>
-      <p>{connected ? state.mode === 'omni' ? 'Connected to Reactive Omni testnet.' : 'Connected to the local EVM demo.' : 'Connect to the station first.'}</p>
+      <p>{connected ? state.mode === 'omni' ? 'Connected to Reactive Omni testnet.' : isHostedDemo ? 'The browser runs an isolated EthereumJS VM.' : 'Connected to the local EVM demo.' : 'Connect to the station first.'}</p>
       {state?.networks && <dl className="network-list">
         {Object.entries(state.networks).map(([role, entry]) => (
           <div key={role}><dt>{role === 'destination' ? 'Booking' : role === 'relay' ? 'Relay' : 'Inspection'} · {entry.label}</dt><dd title={entry.address}>{shortHash(entry.address)}</dd></div>
         ))}
       </dl>}
-      <form onSubmit={(event) => { event.preventDefault(); save(draft) }}>
+      {!isHostedDemo && <form onSubmit={(event) => { event.preventDefault(); save(draft) }}>
         <label htmlFor="operator-passcode">Operator passcode</label>
         <p id="operator-hint">Required when the station signs transactions on Omni testnet.</p>
         <input id="operator-passcode" type="password" value={draft} onChange={(event) => setDraft(event.target.value)} aria-describedby="operator-hint" autoComplete="off" />
         <button type="submit" className="button primary">{connected ? 'Save settings' : 'Connect station'}</button>
-      </form>
+      </form>}
     </dialog>
   )
 }

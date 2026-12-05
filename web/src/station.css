@@ -162,6 +162,7 @@ h1 { font-family: var(--title); font-size: clamp(2.55rem, 5vw, 4.3rem); line-hei
 .proof-step-detail small, .proof-step-detail .receipt { color: #cbdbc6; font-size: .70rem; }
 .proof-error { font-size: .8rem; color: #ffe0b1; padding-top: .65rem; }
 
+.sandbox-note { margin: -8px 0 15px; color: var(--muted); font-size: .82rem; }
 .notice { display: flex; gap: .6rem; align-items: center; border: 1px solid #e0bfa5; padding: .55rem .68rem; margin-bottom: 12px; border-radius: 11px; font-size: .9rem; }
 .notice span { flex: 1; }
 .notice button { color: inherit; padding: 5px 7px; background: transparent; border: 1px solid currentColor; border-radius: 6px; font-weight: 800; }

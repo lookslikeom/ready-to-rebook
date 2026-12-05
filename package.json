@@ -19,9 +19,15 @@
     "test:e2e": "node scripts/verify-e2e.mjs",
     "model:train": "node scripts/train-model.mjs",
     "testnet:setup": "node scripts/setup-testnet.mjs",
-    "testnet:funds": "node --env-file-if-exists=.env scripts/testnet-funds.mjs"
+    "testnet:funds": "node --env-file-if-exists=.env scripts/testnet-funds.mjs",
+    "build:hosted": "node scripts/build-hosted.mjs"
   },
   "dependencies": {
+    "@ethereumjs/block": "10.1.3",
+    "@ethereumjs/common": "10.1.3",
+    "@ethereumjs/tx": "10.1.3",
+    "@ethereumjs/util": "10.1.3",
+    "@ethereumjs/vm": "10.1.3",
     "@fontsource-variable/manrope": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
     "ethers": "6.17.0",

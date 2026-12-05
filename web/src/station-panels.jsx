@@ -60,7 +60,7 @@ export function BookingPanel({ booking, inspection, reservation, reserving, rese
     <section className={`panel booking-panel ${standalone ? 'booking-large' : ''}`} aria-labelledby="booking-heading">
       <div className="section-title">
         <div><h2 id="booking-heading">Booking desk</h2><p>{standalone ? kit.name : 'Partner reservation'}</p></div>
-        {!standalone && <a className="icon-button open-desk" href={deskLink} target="_blank" rel="noreferrer" aria-label="Open booking desk in a new tab" title="Open booking desk"><ExternalLink size={16} /></a>}
+        {!standalone && deskLink && <a className="icon-button open-desk" href={deskLink} target="_blank" rel="noreferrer" aria-label="Open booking desk in a new tab" title="Open booking desk"><ExternalLink size={16} /></a>}
       </div>
       <div className={`booking-state state-${key}`} aria-live="polite">
         <span className="status-icon"><Icon size={21} /></span>
@@ -74,7 +74,7 @@ export function BookingPanel({ booking, inspection, reservation, reserving, rese
       </button>
       {reservation && reservation.accepted !== null && (
         <div className={`reservation-result ${reservation.accepted ? 'success' : 'blocked'}`} role="status">
-          <span>{reservation.accepted ? 'Reservation accepted' : reservation.error ? reservation.error : 'Reservation rejected on-chain'}</span>
+          <span>{reservation.accepted ? 'Reservation accepted' : reservation.error ? reservation.error : 'Reservation rejected by the contract'}</span>
           {reservation.hash && <Receipt hash={reservation.hash} url={reservation.url} label="reservation" />}
         </div>
       )}
@@ -125,7 +125,7 @@ export function ProofTrail({ inspection, mode, networks }) {
             <li key={key} className={receipt ? 'has-receipt' : ''}>
               <div className="proof-step-icon">{receipt ? <Check size={17} /> : activity ? <LoaderCircle className="spin" size={16} /> : <Icon size={17} />}</div>
               <div className="proof-step-detail">
-                <span>{mode === 'omni' ? networks?.[key]?.label ?? liveNetwork : ['Local origin', 'Local relay', 'Local booking'][index]}</span>
+                <span>{mode === 'omni' ? networks?.[key]?.label ?? liveNetwork : mode === 'browser' ? ['Sandbox origin', 'Sandbox relay', 'Sandbox booking'][index] : ['Local origin', 'Local relay', 'Local booking'][index]}</span>
                 <h3>{title}</h3>
                 {receipt ? <Receipt {...receipt} label={title.toLowerCase()} /> : <small>{activity ? 'In progress' : 'Pending'}</small>}
               </div>

@@ -2,6 +2,8 @@
 
 Ready to Rebook joins a physical inspection and a reservation owned by separate desks. The inspection service attests to observations. Reactive moves the decision to the booking chain. The booking desk alone decides whether to accept a reservation.
 
+The [live browser demo](https://lookslikeom.github.io/ready-to-rebook/) runs the same model and Solidity contracts in EthereumJS with an emulated transport. The diagrams below describe the full-stack native testnet topology.
+
 ## Components
 
 ```mermaid

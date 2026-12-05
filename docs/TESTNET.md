@@ -2,6 +2,8 @@
 
 The public deployment path uses Base Sepolia **84532**, Reactive Lasna **5318007**, and Unichain Sepolia **1301**. It rejects different networks before deploying. Use faucet assets and isolated test wallets.
 
+The [live browser demo](https://lookslikeom.github.io/ready-to-rebook/) is available with emulated transport. Use the steps below to deploy the contracts to public testnets and capture explorer receipts.
+
 ## 1. Configure wallets and fund them
 
 ```sh
@@ -41,7 +43,7 @@ For frontend hot reload, use `npm run dev` once the native deployment is configu
 
 ## 3. Capture proof
 
-Run both fixture cases from [the run instructions](../README.md#run-the-demo). Open the origin, relay, booking callback, and reservation receipts. If a receipt is pending, search for the origin hash in [Lasna Reactscan](https://lasna.reactscan.net/) and verify the subscription plus reserves on Lasna and at the destination proxy. A successful reactive receipt alone does not prove delivery. Look for the booking contract’s `InspectionApplied` event and current sequence.
+Run both fixture cases from [the run instructions](../README.md#try-it-in-one-minute). Open the origin, relay, booking callback, and reservation receipts. If a receipt is pending, search for the origin hash in [Lasna Reactscan](https://lasna.reactscan.net/) and verify the subscription plus reserves on Lasna and at the destination proxy. A successful reactive receipt alone does not prove delivery. Look for the booking contract’s `InspectionApplied` event and current sequence.
 
 If the operator chooses to enable an external multimodal model, set `VISION_API_KEY`, `VISION_API_URL`, and `VISION_MODEL` in the server environment. The default keyless SlotNet path is sufficient for the bundled samples. External model configuration sends normalized inspection photos to that provider.
 
