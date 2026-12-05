@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, Check, ImagePlus, LoaderCircle, ScanLine, Upload, X } from 'lucide-react'
-import { samples } from './config.js'
+import { ArrowDownRight, Camera, Check, CircleAlert, LoaderCircle, ScanLine, Upload, X } from 'lucide-react'
+import { kit, samples } from './config.js'
 
-export function Capture({ source, setSource, inspect, busy, inhibited, differsFromResult, phase }) {
+export function Capture({ source, setSource, inspect, busy, inhibited, differsFromResult, phase, result }) {
   const input = useRef(null)
   const video = useRef(null)
   const currentStream = useRef(null)
@@ -14,6 +14,7 @@ export function Capture({ source, setSource, inspect, busy, inhibited, differsFr
   const [dragging, setDragging] = useState(false)
   const sample = source.type === 'sample' ? samples[source.key] : null
   const imageUrl = sample?.url ?? photoUrl
+  const frameResult = !busy && !stream ? result : null
 
   useEffect(() => {
     if (source.type !== 'photo') {
@@ -106,25 +107,39 @@ export function Capture({ source, setSource, inspect, busy, inhibited, differsFr
   return (
     <section className="panel capture-panel" aria-labelledby="photo-heading">
       <div className="panel-heading">
-        <div className="heading-icon"><ScanLine size={19} /></div>
-        <div><h2 id="photo-heading">Inspection photo</h2><p>Lay out all three parts on a light surface.</p></div>
+        <div><h2 id="photo-heading">Inspection photo</h2><p>Lay out the kit with each part in its marked slot.</p></div>
+        <ScanLine size={23} strokeWidth={1.6} aria-hidden="true" />
       </div>
-      <div
-        className={`photo-frame ${dragging ? 'is-dragging' : ''} ${stream ? 'camera-active' : ''}`}
-        onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true) }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault()
-          setDragging(false)
-          if (!busy) useFile(event.dataTransfer.files[0])
-        }}
-      >
-        {stream
-          ? <video ref={video} autoPlay playsInline muted aria-label="Live equipment camera" />
-          : imageUrl && <img className={sample ? 'sample-img' : 'user-img'} src={imageUrl} alt={sample?.alt ?? 'Photo selected for inspection'} />}
-        <span className="photo-tag"><span className={stream ? 'tag-light live' : 'tag-light'} />{stream ? 'Camera on' : sample ? 'Sample photo' : 'Your photo'}</span>
-        <div className={`scan-guide ${busy ? 'is-scanning' : ''}`} aria-hidden="true"><i /><i /><i /><i /><span /></div>
-        <div className="mat-legend" aria-hidden="true"><span>Adapter</span><span>Cable</span><span>Pouch</span></div>
+      <div className="camera-bezel">
+        <div className="camera-rail" aria-hidden="true"><i /><i /></div>
+        <div className="photo-frame"
+          data-dragging={dragging || undefined}
+          data-source={stream ? 'camera' : source.type}
+          onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault()
+            setDragging(false)
+            if (!busy) useFile(event.dataTransfer.files[0])
+          }}
+        >
+          {stream
+            ? <video ref={video} autoPlay playsInline muted aria-label="Live equipment camera" />
+            : imageUrl && <img src={imageUrl} alt={sample?.alt ?? 'Photo selected for inspection'} />}
+          <span className="photo-tag"><i className={stream ? 'live' : undefined} />{stream ? 'Camera on' : sample ? 'Sample photo' : 'Your photo'}</span>
+          <div className="image-guides" aria-hidden="true">
+            {kit.parts.map(({ id }) => {
+              const mark = frameResult?.result?.parts.find((part) => part.id === id)?.state
+              const MarkIcon = mark === 'present' ? Check : mark === 'missing' ? X : CircleAlert
+              return <div className="slot-guide" data-slot={id} data-state={mark} key={id}>
+                <i /><i /><i /><i />
+                <span>{id === 'adapter' ? 'Adapter' : id === 'cable' ? 'Cable' : 'Pouch'}{mark && <MarkIcon size={12} />}</span>
+              </div>
+            })}
+          </div>
+          {(busy || frameResult?.result) && <div key={busy ? 'scanning' : frameResult.id} className={busy ? 'scan-sweep scanning' : 'scan-sweep scanned'} aria-hidden="true" />}
+        </div>
+        <div className="camera-rail" aria-hidden="true"><i /><i /></div>
       </div>
       <div className="capture-inputs">
         <div className="sample-controls" aria-label="Choose a sample photo">
@@ -132,8 +147,8 @@ export function Capture({ source, setSource, inspect, busy, inhibited, differsFr
             <button key={key} className="sample-choice" type="button"
               aria-pressed={sample === choice && !stream} disabled={busy}
               onClick={() => { closeCamera(); setCameraError(''); setSource({ type: 'sample', key }) }}>
-              {sample === choice && !stream ? <Check size={14} /> : <ImagePlus size={14} />}
-              {choice.title}
+              <img src={choice.url} alt="" aria-hidden="true" />
+              <span>{choice.title}</span>
             </button>
           ))}
         </div>
@@ -145,16 +160,16 @@ export function Capture({ source, setSource, inspect, busy, inhibited, differsFr
             {askingCamera ? <LoaderCircle className="spin" size={17} /> : stream ? <X size={17} /> : <Camera size={18} />}
           </button>
         </div>
-      </div>
-      {cameraError && <p className="inline-error" role="alert">{cameraError}</p>}
-      <div className="capture-footer">
-        <span className="capture-hint">{stream ? 'Fit the three parts inside the frame.' : differsFromResult ? 'Run an inspection to update the checklist.' : 'Samples are available for a quick demo.'}</span>
         {stream
-          ? <button className="button primary" type="button" onClick={snapshot}><Camera size={17} />Take photo</button>
-          : <button className="button primary" type="button" onClick={inspect} disabled={busy || inhibited}>
-              {busy ? <LoaderCircle className="spin" size={17} /> : <ScanLine size={18} />}{busy ? (phase || 'Starting inspection') : 'Run inspection'}
+          ? <button className="button primary capture-action" type="button" onClick={snapshot}><Camera size={17} />Take photo</button>
+          : <button className="button primary capture-action" type="button" onClick={inspect} disabled={busy || inhibited}>
+              {busy ? <LoaderCircle className="spin" size={17} /> : <ScanLine size={18} />}{busy ? (phase || 'Starting inspection') : 'Run inspection'}{!busy && <ArrowDownRight className="button-arrow" size={16} aria-hidden="true" />}
             </button>}
       </div>
+      {cameraError && <p className="inline-error" role="alert">{cameraError}</p>}
+      {(stream || differsFromResult) && <p className="capture-hint">
+        {stream ? 'Fit the three parts inside the frame.' : 'Run an inspection to update the checklist.'}
+      </p>}
     </section>
   )
 }

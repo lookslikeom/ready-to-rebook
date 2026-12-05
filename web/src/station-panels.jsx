@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
-  Activity, Box, Cable, Check, CircleAlert, ClipboardCheck, Clock3, Copy, ExternalLink,
-  Fingerprint, GitBranch, Link2, LoaderCircle, LockKeyhole, PackageCheck, Plug, ShieldCheck, X,
+  Activity, ArrowRight, Box, Cable, Check, CircleAlert, ClipboardCheck, Clock3, Copy, ExternalLink,
+  Fingerprint, GitBranch, LoaderCircle, LockKeyhole, PackageCheck, Plug, ShieldCheck, X,
 } from 'lucide-react'
 import { kit, pendingPhases, phaseLabels, shortHash, steps, timeLabel } from './config.js'
 
@@ -39,9 +39,9 @@ export function Checklist({ inspection }) {
 }
 
 const bookingCopy = {
-  awaiting: ['Awaiting inspection', 'Run an inspection to check if the kit can be booked.', Clock3],
+  awaiting: ['Awaiting inspection', 'The booking contract needs an inspection before it can accept a reservation.', Clock3],
   wait: ['Updating booking', 'Waiting for the inspection to reach the booking contract.', Clock3],
-  incomplete: ['Booking blocked', 'One or more parts are missing. The contract will reject this reservation.', LockKeyhole],
+  incomplete: ['Booking blocked', 'The kit is missing a part. Try reserving it to see the contract reject the booking.', LockKeyhole],
   review: ['Inspection required', 'One or more parts could not be confirmed. Retake the photo to continue.', LockKeyhole],
   complete: ['Ready to reserve', 'All three parts are present and the booking contract has been updated.', PackageCheck],
   expired: ['Inspection expired', 'Take a new photo to make this kit eligible for booking.', Clock3],
@@ -53,29 +53,33 @@ export function BookingPanel({ booking, inspection, reservation, reserving, rese
   const key = booking?.borrower ? 'reserved' : pending ? 'wait'
     : booking?.verdict === 'complete' && !booking.bookable ? 'expired' : booking?.verdict || 'awaiting'
   const [title, description, Icon] = bookingCopy[key] ?? bookingCopy.awaiting
-  const busy = reserving || reservation?.accepted === null
+  const currentReservation = reservation?.sequence === booking?.sequence ? reservation : null
+  const busy = reserving || currentReservation?.accepted === null
   const eligibleToTry = Boolean(booking?.sequence) && !booking?.borrower && !pending
 
   return (
-    <section className={`panel booking-panel ${standalone ? 'booking-large' : ''}`} aria-labelledby="booking-heading">
+    <section className={`panel booking-panel ${standalone ? 'booking-large' : ''}`} data-verdict={key} aria-labelledby="booking-heading">
       <div className="section-title">
         <div><h2 id="booking-heading">Booking desk</h2><p>{standalone ? kit.name : 'Partner reservation'}</p></div>
         {!standalone && deskLink && <a className="icon-button open-desk" href={deskLink} target="_blank" rel="noreferrer" aria-label="Open booking desk in a new tab" title="Open booking desk"><ExternalLink size={16} /></a>}
       </div>
-      <div className={`booking-state state-${key}`} aria-live="polite">
-        <span className="status-icon"><Icon size={21} /></span>
-        <div><h3>{title}</h3><p>{description}</p></div>
+      <div className="booking-state" aria-live="polite">
+        <div className="verdict-face" key={key}>
+          <span className="status-icon" aria-hidden="true"><Icon size={29} strokeWidth={1.7} /></span>
+          <h3>{title}</h3>
+        </div>
+        <p>{description}</p>
       </div>
       <button className={`button reserve-button ${key === 'complete' ? 'ready' : ''}`} type="button"
         onClick={reserve} disabled={!eligibleToTry || busy}>
         {busy ? <LoaderCircle className="spin" size={16} />
           : key === 'reserved' ? <Check size={17} /> : <ClipboardCheck size={17} />}
-        {busy ? 'Confirming reservation' : key === 'reserved' ? 'Reserved' : 'Reserve kit'}
+        {busy ? 'Confirming reservation' : key === 'reserved' ? 'Reserved' : 'Reserve kit'}{!busy && key !== 'reserved' && <ArrowRight className="button-arrow" size={16} aria-hidden="true" />}
       </button>
-      {reservation && reservation.accepted !== null && (
-        <div className={`reservation-result ${reservation.accepted ? 'success' : 'blocked'}`} role="status">
-          <span>{reservation.accepted ? 'Reservation accepted' : reservation.error ? reservation.error : 'Reservation rejected by the contract'}</span>
-          {reservation.hash && <Receipt hash={reservation.hash} url={reservation.url} label="reservation" />}
+      {currentReservation && currentReservation.accepted !== null && (
+        <div className={`reservation-result ${currentReservation.accepted ? 'success' : 'blocked'}`} role="status">
+          <span>{currentReservation.accepted ? 'Reservation accepted' : currentReservation.error ? currentReservation.error : 'Reservation rejected by the contract'}</span>
+          {currentReservation.hash && <Receipt hash={currentReservation.hash} url={currentReservation.url} label="reservation" />}
         </div>
       )}
     </section>
@@ -110,7 +114,7 @@ export function ProofTrail({ inspection, mode, networks }) {
   return (
     <section className="panel proof-panel" aria-labelledby="trail-heading">
       <div className="section-title proof-title">
-        <div className="proof-heading-content"><span className="trail-heading-icon"><Link2 size={19} /></span><div><h2 id="trail-heading">Callback trail</h2><p>From the inspection to the booking decision.</p></div></div>
+        <div><h2 id="trail-heading">Callback trail</h2><p>Follow the inspection from its origin to the booking contract.</p></div>
         <span className={`proof-indicator ${phase === 'confirmed' ? 'verified' : ''}`}>
           <i />{phase ? phaseLabels[phase] : 'Awaiting inspection'}
         </span>
@@ -122,8 +126,8 @@ export function ProofTrail({ inspection, mode, networks }) {
           const activity = (index === 0 && ['inspecting', 'recording'].includes(phase)) ||
             (index === 1 && phase === 'relaying') || (index === 2 && phase === 'applying')
           return (
-            <li key={key} className={receipt ? 'has-receipt' : ''}>
-              <div className="proof-step-icon">{receipt ? <Check size={17} /> : activity ? <LoaderCircle className="spin" size={16} /> : <Icon size={17} />}</div>
+            <li key={receipt?.hash ?? key} data-received={Boolean(receipt)}>
+              <div className="proof-step-icon" aria-hidden="true">{receipt ? <Check size={17} /> : activity ? <LoaderCircle className="spin" size={16} /> : <Icon size={17} />}</div>
               <div className="proof-step-detail">
                 <span>{mode === 'omni' ? networks?.[key]?.label ?? liveNetwork : mode === 'browser' ? ['Sandbox origin', 'Sandbox relay', 'Sandbox booking'][index] : ['Local origin', 'Local relay', 'Local booking'][index]}</span>
                 <h3>{title}</h3>

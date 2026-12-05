@@ -18,7 +18,7 @@ const navItems = [
   { key: 'activity', label: 'Activity', icon: Activity },
 ]
 const headings = {
-  station: ['Return station', 'Inspect returned equipment before it goes back on the schedule.'],
+  station: ['Return station', 'Inspect the kit. See if the next borrower can reserve it.'],
   booking: ['Booking desk', 'Reserve a shared kit once its inspection has cleared.'],
   activity: ['Activity', 'Review the decisions and transactions from this session.'],
 }
@@ -93,6 +93,7 @@ function App() {
   const latest = state?.inspections[0]
   const captureSource = source ?? { type: 'sample', key: latest?.fixture ?? 'missing' }
   const reservation = state?.reservations[0]
+  const displayedInspection = captureSource.type === 'sample' && latest?.fixture === captureSource.key ? latest : null
   const busy = sending || pendingPhases.has(latest?.phase)
   const deskLink = isHostedDemo ? null : `?session=${encodeURIComponent(session)}#booking`
   const [heading, subtitle] = headings[view]
@@ -162,7 +163,10 @@ function App() {
   const bookingProps = { booking: state?.booking, inspection: latest, reservation, reserving, reserve, deskLink }
   return (
     <div className="page">
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <a className="skip-link" href="#main-content" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('main-content').focus()
+      }}>Skip to content</a>
       <header className="topbar">
         <div className="topbar-inner">
           <a className="wordmark" href="#station" aria-label="Ready to Rebook home">
@@ -181,19 +185,17 @@ function App() {
           </button>
         </div>
       </header>
-      <main className="container" id="main-content">
+      <main className="container" id="main-content" tabIndex={-1}>
         <div className="page-intro">
           <div>
-            <div className="section-path"><span />{view === 'station' ? 'Equipment returns' : view === 'booking' ? 'Shared equipment' : 'Station records'}</div>
-            <h1>{heading}</h1><p>{subtitle}</p>
+            <h1>{heading}<span className="heading-period" aria-hidden="true">.</span></h1>
+            <p>{subtitle}</p>
           </div>
           <div className="kit-ident">
             <span className="kit-ident-icon"><Package size={24} strokeWidth={1.65} /></span>
-            <div><span className="kit-code">{kit.code}</span><strong>{kit.name}</strong></div>
+            <div><span className="kit-code">{kit.code} / 3 PIECES</span><strong>{kit.name}</strong></div>
           </div>
         </div>
-
-        {isHostedDemo && <p className="sandbox-note" role="note">Browser sandbox. The contracts execute on this device. Refreshing starts a fresh sandbox.</p>}
 
         {connectionError && <div className="notice error-banner" role="status"><CircleAlert size={19} /><span>{connectionError}</span><button type="button" onClick={() => refresh()}>Retry</button></div>}
         {actionError && <div className="notice error-banner" role="alert"><CircleAlert size={19} /><span>{actionError}</span><button type="button" onClick={() => setActionError('')} aria-label="Dismiss error"><X size={17} /></button></div>}
@@ -202,10 +204,11 @@ function App() {
           <div className="station-grid">
             <Capture source={captureSource} setSource={setSource} inspect={inspect} busy={busy} inhibited={!connected || Boolean(state?.booking.borrower)}
               differsFromResult={Boolean(latest?.result && latest.fixture !== captureSource.key && captureSource.type === 'sample')}
-              phase={phaseLabels[latest?.phase]} />
+              phase={pendingPhases.has(latest?.phase) ? phaseLabels[latest.phase] : undefined}
+              result={displayedInspection} />
             <div className="right-column">
-              <Checklist inspection={latest} />
               <BookingPanel {...bookingProps} />
+              <Checklist inspection={latest} />
             </div>
             <ProofTrail inspection={latest} mode={state?.mode} networks={state?.networks} />
           </div>
@@ -225,7 +228,7 @@ function App() {
         {view === 'activity' && <ActivityPanel inspections={state?.inspections} reservations={state?.reservations} />}
 
         <footer className="station-footer">
-          <div><FlaskConical size={16} /><span>{state?.mode === 'omni' ? 'Reactive Omni testnet' : isHostedDemo ? 'Browser demo' : 'Local EVM demo'}<span className="footer-divider" />{state?.mode === 'omni' ? 'Testnet assets only' : isHostedDemo ? 'Isolated EthereumJS VM' : 'Isolated Anvil chain'}</span></div>
+          <div><FlaskConical size={16} /><span>{state?.mode === 'omni' ? 'Reactive Omni testnet' : isHostedDemo ? 'Browser demo' : 'Local EVM demo'}<span className="footer-divider" />{state?.mode === 'omni' ? 'Testnet assets only' : isHostedDemo ? 'EthereumJS sandbox · resets on refresh' : 'Isolated Anvil chain'}</span></div>
           <button type="button" className="reset-button" onClick={newSession} disabled={busy || reserving || reservation?.accepted === null}><RotateCcw size={15} />New demo session</button>
         </footer>
       </main>
@@ -241,7 +244,7 @@ function ConnectionDialog({ state, token, connected, close, save }) {
   return (
     <dialog className="connection-dialog" ref={dialog} onCancel={close} aria-labelledby="connection-heading">
       <div className="section-title"><h2 id="connection-heading">Connection settings</h2><button className="icon-button" type="button" aria-label="Close settings" onClick={close}><X size={19} /></button></div>
-      <p>{connected ? state.mode === 'omni' ? 'Connected to Reactive Omni testnet.' : isHostedDemo ? 'The browser runs an isolated EthereumJS VM.' : 'Connected to the local EVM demo.' : 'Connect to the station first.'}</p>
+      <p>{connected ? state.mode === 'omni' ? 'Connected to Reactive Omni testnet.' : isHostedDemo ? 'The contracts run in an isolated EthereumJS VM with emulated Omni transport. Refreshing resets the sandbox.' : 'Connected to the local EVM demo.' : 'Connect to the station first.'}</p>
       {state?.networks && <dl className="network-list">
         {Object.entries(state.networks).map(([role, entry]) => (
           <div key={role}><dt>{role === 'destination' ? 'Booking' : role === 'relay' ? 'Relay' : 'Inspection'} · {entry.label}</dt><dd title={entry.address}>{shortHash(entry.address)}</dd></div>
