@@ -4,7 +4,7 @@
 
 An equipment desk can mark a kit returned while the next borrower still has no way to tell whether all its parts are there. Ready to Rebook turns a return photo into an inspection the booking contract can enforce. Remove the cable and a reservation reverts. Return it, run the next inspection, and the same reservation button succeeds.
 
-**[Open the live browser demo](https://lookslikeom.github.io/ready-to-rebook/)** · [Architecture](docs/ARCHITECTURE.md) · [Verification evidence](docs/EVIDENCE.md) · [Native Omni setup](docs/TESTNET.md)
+**[Open the live browser demo](https://ready-to-rebook.vercel.app/)** · [GitHub Pages mirror](https://lookslikeom.github.io/ready-to-rebook/) · [Architecture](docs/ARCHITECTURE.md) · [Verification evidence](docs/EVIDENCE.md) · [Native Omni setup](docs/TESTNET.md)
 
 Built for **Reactive Meets AI** at the Reactive Omni Buildathon. The hosted demo runs the vision model and Solidity contracts in your browser. It opens without a sign-in, wallet, or API key and uses an isolated EthereumJS VM with an emulated Omni transport.
 
@@ -53,7 +53,7 @@ The diagram shows the native testnet topology. The preview and local stack run t
 
 ## Run the full stack locally
 
-**[Open the public demo](https://lookslikeom.github.io/ready-to-rebook/)** to try it without installing anything.
+**[Open the public demo](https://ready-to-rebook.vercel.app/)** to try it without installing anything.
 
 For local development, use Node.js 22.13+ and [Foundry Anvil](https://getfoundry.sh/introduction/installation/).
 

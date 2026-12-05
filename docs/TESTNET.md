@@ -2,7 +2,7 @@
 
 The public deployment path uses Base Sepolia **84532**, Reactive Lasna **5318007**, and Unichain Sepolia **1301**. It rejects different networks before deploying. Use faucet assets and isolated test wallets.
 
-The [live browser demo](https://lookslikeom.github.io/ready-to-rebook/) is available with emulated transport. Use the steps below to deploy the contracts to public testnets and capture explorer receipts.
+The [live browser demo](https://ready-to-rebook.vercel.app/) is available with emulated transport. Use the steps below to deploy the contracts to public testnets and capture explorer receipts.
 
 ## 1. Configure wallets and fund them
 
