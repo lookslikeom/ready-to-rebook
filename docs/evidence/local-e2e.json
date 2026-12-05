@@ -1,0 +1,44 @@
+{
+  "mode": "local EVM on Anvil, not public testnet",
+  "chainId": 31337,
+  "contracts": {
+    "LocalOmniTransport": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "InspectionRegistry": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "InspectionRelay": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "BookingDesk": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"
+  },
+  "incomplete": {
+    "proof": {
+      "origin": {
+        "hash": "0xc6a939ccba2948676925b3439fb7c0ff87eb8ef1b75c96a18a72cda8b781f18a",
+        "url": null
+      },
+      "relay": {
+        "hash": "0x062e75051c81489474cbc47be809da587c788587b111f7fcd67762e2b96aaa8e",
+        "url": null
+      },
+      "destination": {
+        "hash": "0x9d2d72c762cfdf326487bb65cd4b58ce81994e548756d7cba38bb763e972c7e5",
+        "url": null
+      }
+    },
+    "rejected": "0xab1f11557622336709be37936bdfcff2db4cf4a8bfc8c5be577de28d7448b304"
+  },
+  "complete": {
+    "proof": {
+      "origin": {
+        "hash": "0x84835aed3e35c60d4c8b3972abbf21788984c0620ccd63c9e7907b8c70286f02",
+        "url": null
+      },
+      "relay": {
+        "hash": "0xeb386d08b6732ce808aae2986405a1375747c981d20cc5ac00e18b951ab97d4c",
+        "url": null
+      },
+      "destination": {
+        "hash": "0x0e89ad48f5a8194b7b10fb9123b68f32e33330649c347e787e966c2831100032",
+        "url": null
+      }
+    },
+    "accepted": "0x98f19eb14c370b8b213aedabd8c69a9808a08aa6e93411b9893ba267de28c251"
+  }
+}

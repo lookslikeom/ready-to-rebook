@@ -1,0 +1,13 @@
+node_modules/
+web/dist/
+chain/artifacts/
+.runtime/
+.env
+.env.*
+!.env.example
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+*.pem
+*.key
