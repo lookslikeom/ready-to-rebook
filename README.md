@@ -11,7 +11,7 @@ Built for **Reactive Meets AI** at the Reactive Omni Buildathon.
 | <img src="web/public/fixtures/missing.webp" alt="A charger and travel pouch with the cable slot empty" width="440"> | <img src="web/public/fixtures/complete.webp" alt="The same kit with the charger, cable, and pouch" width="440"> |
 | **Booking blocked.** The contract rejects the reservation. | **Ready to reserve.** The contract accepts the reservation once. |
 
-[Architecture](docs/ARCHITECTURE.md) · [60-second demo](docs/DEMO.md) · [Public testnet setup](docs/TESTNET.md) · [Local verification evidence](docs/EVIDENCE.md)
+[Architecture](docs/ARCHITECTURE.md) · [Public testnet setup](docs/TESTNET.md) · [Local verification evidence](docs/EVIDENCE.md)
 
 ## Run the demo
 
@@ -30,7 +30,7 @@ Open **http://127.0.0.1:5173**. The command starts a fresh isolated Anvil chain,
 4. Click the same **Reserve kit** button and look for the accepted reservation. **Activity** shows both attempts.
 5. Use **New demo session** for another run without modifying any previous reservation.
 
-Open the **Booking desk** in a second tab to see the desk update while the return station runs the inspection. Samples run through the same image normalization, model inference, and transaction path as uploaded photos.
+Open the **Booking desk** in a second tab to see the desk update while the return station runs the inspection. The bundled synthetic sample photos run through the same image normalization, model inference, and transaction path as uploaded photos.
 
 ## How it works
 
@@ -82,7 +82,5 @@ The end-to-end test independently checks the transaction receipt status and veri
 | `docs/` | Architecture, trust boundaries, operational guide, and demo script |
 
 **Scope:** one equipment profile per demo session. The local vision model detects occupancy in known slots. It cannot independently establish the identity of arbitrary items or the authenticity of a photo. The operator is trusted to capture the actual return. The demo uses test networks only.
-
-Field Station design references · [AI Frontend Skill Packs](https://github.com/rschuft/ai-frontend-skill-packs) · [Impeccable](https://impeccable.style/) · [W3C form instructions](https://www.w3.org/WAI/tutorials/forms/instructions/). [Fixture provenance and prompts](docs/DEMO.md#fixture-provenance).
 
 [MIT license](LICENSE)
