@@ -96,6 +96,10 @@ function App() {
   const displayedInspection = captureSource.type === 'sample' && latest?.fixture === captureSource.key ? latest : null
   const busy = sending || pendingPhases.has(latest?.phase)
   const deskLink = isHostedDemo ? null : `?session=${encodeURIComponent(session)}#booking`
+  const mode = state?.mode ?? (isHostedDemo ? 'browser' : 'local')
+  const connectionLabel = connected
+    ? { omni: 'Omni testnet', browser: 'Browser EVM', local: 'Local EVM' }[mode]
+    : connectionError ? 'Offline' : 'Connecting'
   const [heading, subtitle] = headings[view]
 
   async function inspect() {
@@ -144,6 +148,8 @@ function App() {
     url.hash = 'station'
     window.history.replaceState(null, '', url)
     setState(null)
+    setConnected(false)
+    setConnectionError('')
     setActionError('')
     setSession(next)
     setSource(null)
@@ -180,7 +186,7 @@ function App() {
           </nav>
           <button type="button" className="connection-button" onClick={() => setSettings(true)} aria-label="Connection settings">
             <span className={`connection-dot ${connected ? 'connected' : ''}`} />
-            <span>{connected ? state.mode === 'omni' ? 'Omni testnet' : isHostedDemo ? 'Browser EVM' : 'Local EVM' : 'Offline'}</span>
+            <span>{connectionLabel}</span>
             <Settings2 size={16} />
           </button>
         </div>
@@ -210,7 +216,7 @@ function App() {
               <BookingPanel {...bookingProps} />
               <Checklist inspection={latest} />
             </div>
-            <ProofTrail inspection={latest} mode={state?.mode} networks={state?.networks} />
+            <ProofTrail inspection={latest} mode={mode} networks={state?.networks} />
           </div>
         )}
 
@@ -221,7 +227,7 @@ function App() {
               <div><span className="kit-code">{kit.code} · 3 pieces</span><h2 id="equipment-heading">{kit.name}</h2><p>65W wall adapter, USB-C cable, and travel pouch.</p></div>
             </section>
             <BookingPanel {...bookingProps} standalone />
-            <ProofTrail inspection={latest} mode={state?.mode} networks={state?.networks} />
+            <ProofTrail inspection={latest} mode={mode} networks={state?.networks} />
           </div>
         )}
 
@@ -244,7 +250,7 @@ function ConnectionDialog({ state, token, connected, close, save }) {
   return (
     <dialog className="connection-dialog" ref={dialog} onCancel={close} aria-labelledby="connection-heading">
       <div className="section-title"><h2 id="connection-heading">Connection settings</h2><button className="icon-button" type="button" aria-label="Close settings" onClick={close}><X size={19} /></button></div>
-      <p>{connected ? state.mode === 'omni' ? 'Connected to Reactive Omni testnet.' : isHostedDemo ? 'The contracts run in an isolated EthereumJS VM with emulated Omni transport. Refreshing resets the sandbox.' : 'Connected to the local EVM demo.' : 'Connect to the station first.'}</p>
+      <p>{connected ? state?.mode === 'omni' ? 'Connected to Reactive Omni testnet.' : isHostedDemo ? 'The contracts run in an isolated EthereumJS VM with emulated Omni transport. Refreshing resets the sandbox.' : 'Connected to the local EVM demo.' : 'Connect to the station first.'}</p>
       {state?.networks && <dl className="network-list">
         {Object.entries(state.networks).map(([role, entry]) => (
           <div key={role}><dt>{role === 'destination' ? 'Booking' : role === 'relay' ? 'Relay' : 'Inspection'} · {entry.label}</dt><dd title={entry.address}>{shortHash(entry.address)}</dd></div>
