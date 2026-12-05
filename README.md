@@ -49,7 +49,7 @@ The diagram shows the native testnet topology. The preview and local stack run t
 |---|---|---|
 | **Hosted browser demo** | SlotNet and Solidity in a tab-local EthereumJS VM | Inspection, reaction, callback, and reservation transaction hashes from that session |
 | **Local full stack** | React, Node, SQLite, SlotNet, and a fresh Anvil chain | [Reproducible Anvil receipt report](docs/EVIDENCE.md) with reverted and accepted reservations |
-| **Native Omni testnet** | Base Sepolia → Reactive Lasna → Unichain Sepolia | [Deployment path](docs/TESTNET.md) requires funded testnet signers. Public receipts are pending. |
+| **Native Omni testnet** | Base Sepolia → Reactive Lasna → Unichain Sepolia | [Verified public addresses and receipts](docs/EVIDENCE.md#public-omni-testnet) |
 
 ## Run the full stack locally
 
