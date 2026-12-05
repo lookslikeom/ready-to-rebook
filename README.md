@@ -53,14 +53,16 @@ The diagram shows the native testnet topology. The preview and local stack run t
 
 ## Run the full stack locally
 
-Use Node.js 22.13+ and [Foundry Anvil](https://getfoundry.sh/introduction/installation/).
+**[Open the public demo](https://lookslikeom.github.io/ready-to-rebook/)** to try it without installing anything.
+
+For local development, use Node.js 22.13+ and [Foundry Anvil](https://getfoundry.sh/introduction/installation/).
 
 ```sh
 npm ci
 npm run demo
 ```
 
-Open **http://127.0.0.1:5173**. The command deploys the contracts to a fresh local chain and starts the Node API and frontend. Open **Booking desk** in a second tab to watch the borrower’s view update as the return station inspects a kit.
+Keep the terminal running and open the **Local** address it prints (usually `http://127.0.0.1:5173`) in a browser on the same computer. The command deploys the contracts to a fresh local chain and starts the Node API and frontend. Open **Booking desk** in a second tab to watch the borrower’s view update as the return station inspects a kit.
 
 ```sh
 npm test                 # model and booking policy
